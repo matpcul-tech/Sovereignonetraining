@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SovereignOne — Platform Training Walkthrough</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#07101f;--bgc:#0d1b2e;--bgd:#040c17;
+  --bdr:#1a2f47;--gold:#d4a843;--goldd:#8a6820;
+  --teal:#00d4b8;--teald:#007a6b;
+  --white:#f0f4f8;--muted:#6b8099;
+  --green:#3ecf8e;--amber:#e8a020;--red:#e05252;--text:#c8d8e8;
+}
+
+body{background:#0a0f1a;font-family:'Outfit',sans-serif;color:var(--white);min-height:100vh}
+
+/* TOP BAR */
+.top-bar{
+  background:var(--bgd);border-bottom:1px solid var(--bdr);
+  padding:24px 24px 18px;position:sticky;top:0;z-index:100;
+}
+.top-bar::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--teal),var(--gold))}
+.top-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--gold);margin-bottom:3px}
+.top-sub{font-size:12px;color:var(--muted);letter-spacing:.5px}
+
+/* STEP NAV */
+.step-nav{
+  display:flex;gap:8px;padding:16px 24px;
+  background:var(--bgd);border-bottom:1px solid var(--bdr);
+  overflow-x:auto;scrollbar-width:none;
+}
+.step-nav::-webkit-scrollbar{display:none}
+.step-pill{
+  flex-shrink:0;padding:7px 14px;border-radius:20px;
+  border:1px solid var(--bdr);background:transparent;
+  font-size:11px;font-weight:500;letter-spacing:.8px;
+  text-transform:uppercase;color:var(--muted);cursor:pointer;
+  transition:all .2s;font-family:'Outfit',sans-serif;white-space:nowrap;
+}
+.step-pill.active{background:var(--gold);color:var(--bgd);border-color:var(--gold)}
+.step-pill:hover:not(.active){border-color:var(--gold);color:var(--gold)}
+
+/* MAIN LAYOUT */
+.main{display:flex;gap:0;min-height:calc(100vh - 130px)}
+
+/* PHONE MOCKUP */
+.phone-wrap{
+  flex-shrink:0;width:320px;
+  padding:24px 0 24px 24px;
+  position:sticky;top:130px;
+  height:calc(100vh - 130px);
+  overflow-y:auto;
+}
+
+.phone{
+  width:280px;
+  background:var(--bg);
+  border-radius:32px;
+  border:2px solid var(--bdr);
+  overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(212,168,67,0.1);
+  position:relative;
+}
+
+.phone::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--gold),var(--teal));
+  z-index:10;
+}
+
+.phone-screen{padding:0;overflow:hidden}
+
+/* SCREEN CONTENT */
+.screen{display:none}
+.screen.active{display:block}
+
+/* ANNOTATION PANEL */
+.annotations{
+  flex:1;padding:24px;
+  overflow-y:auto;
+  max-height:calc(100vh - 130px);
+}
+
+.ann-header{margin-bottom:20px}
+.ann-step-num{
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:6px;font-weight:600;
+}
+.ann-title{font-family:'Playfair Display',serif;font-size:24px;color:var(--white);margin-bottom:6px}
+.ann-desc{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px}
+
+.ann-section{margin-bottom:20px}
+.ann-section-title{
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--teal);margin-bottom:10px;font-weight:600;
+}
+
+.ann-item{
+  display:flex;gap:12px;align-items:flex-start;
+  background:var(--bgc);border:1px solid var(--bdr);
+  border-radius:12px;padding:14px;margin-bottom:8px;
+}
+.ann-num{
+  width:24px;height:24px;border-radius:50%;
+  background:var(--gold);color:var(--bgd);
+  font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.ann-num.teal{background:var(--teal)}
+.ann-num.amber{background:var(--amber)}
+.ann-text-wrap{}
+.ann-item-title{font-size:13px;font-weight:600;color:var(--white);margin-bottom:3px}
+.ann-item-desc{font-size:12px;color:var(--muted);line-height:1.55}
+
+.callout{
+  background:rgba(212,168,67,0.08);border:1px solid rgba(212,168,67,0.25);
+  border-radius:12px;padding:14px;margin-bottom:16px;
+}
+.callout-title{font-size:11px;font-weight:600;color:var(--gold);margin-bottom:5px;letter-spacing:.5px}
+.callout-text{font-size:12px;color:var(--text);line-height:1.6}
+
+.callout.teal{background:rgba(0,212,184,0.06);border-color:rgba(0,212,184,0.2)}
+.callout.teal .callout-title{color:var(--teal)}
+
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{
+  padding:3px 10px;border-radius:20px;font-size:10px;
+  font-weight:600;letter-spacing:1px;text-transform:uppercase;
+}
+
+/* MINI UI ELEMENTS IN PHONE */
+.ph-hdr{background:var(--bgd);padding:28px 14px 14px;border-bottom:1px solid var(--bdr);position:relative}
+.ph-hdr::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--teal))}
+.ph-logo{font-family:'Playfair Display',serif;font-size:18px;color:var(--gold)}
+.ph-logo span{color:var(--teal)}
+.ph-tagline{font-size:9px;color:var(--muted);letter-spacing:.8px;margin-top:1px}
+.ph-badge{display:flex;align-items:center;gap:4px;background:var(--bgc);border:1px solid rgba(0,212,184,0.3);border-radius:12px;padding:3px 7px}
+.ph-dot{width:5px;height:5px;border-radius:50%;background:var(--teal);animation:pulse 2s ease infinite}
+.ph-badge-text{font-size:8px;font-weight:600;color:var(--teal);letter-spacing:.8px}
+.ph-hdr-row{display:flex;justify-content:space-between;align-items:flex-start}
+
+.ph-nav{display:flex;background:var(--bgd);border-bottom:1px solid var(--bdr)}
+.ph-tab{flex:1;padding:9px 2px;border:none;background:transparent;font-size:8px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;font-family:'Outfit',sans-serif}
+.ph-tab.a{color:var(--gold);border-bottom-color:var(--gold)}
+
+.ph-content{padding:14px 12px 20px}
+.ph-title{font-family:'Playfair Display',serif;font-size:16px;color:var(--gold);margin-bottom:3px}
+.ph-sub{font-size:10px;color:var(--muted);margin-bottom:12px;line-height:1.5}
+
+.ph-card{background:var(--bgc);border:1px solid var(--bdr);border-radius:10px;padding:12px;margin-bottom:8px;position:relative;overflow:hidden}
+.ph-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.ph-card.gold::before{background:linear-gradient(90deg,var(--gold),var(--teal))}
+.ph-card.teal::before{background:var(--teal)}
+.ph-card.amber::before{background:var(--amber)}
+.ph-card.green::before{background:var(--green)}
+
+.ph-lbl{font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-weight:600}
+.ph-big{font-family:'Playfair Display',serif;font-size:28px;color:var(--gold);line-height:1}
+.ph-italic{font-family:'Playfair Display',serif;font-size:11px;color:var(--white);font-style:italic;line-height:1.5}
+.ph-body{font-size:10px;color:var(--muted);line-height:1.5;margin-top:5px}
+
+.ph-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.ph-stat{background:var(--bgc);border:1px solid var(--bdr);border-radius:8px;padding:10px 8px;text-align:center}
+.ph-stat-val{font-family:'Playfair Display',serif;font-size:16px;color:var(--white);margin-bottom:2px}
+.ph-stat-lbl{font-size:8px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.ph-stat-trend{font-size:9px;margin-top:2px}
+
+.ph-row{display:flex;align-items:center;gap:8px;background:var(--bgc);border:1px solid var(--bdr);border-radius:8px;padding:10px;margin-bottom:6px;cursor:pointer}
+.ph-row-icon{font-size:16px;flex-shrink:0}
+.ph-row-title{font-family:'Playfair Display',serif;font-size:11px;color:var(--gold);margin-bottom:1px}
+.ph-row-desc{font-size:9px;color:var(--muted)}
+.ph-row-arrow{margin-left:auto;color:var(--muted);font-size:12px}
+.ph-tag{display:inline-block;padding:2px 6px;border-radius:10px;font-size:8px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-top:3px}
+
+.ph-input{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--bgd);color:var(--white);font-size:11px;font-family:'Outfit',sans-serif;margin-bottom:8px}
+.ph-btn{width:100%;padding:11px;border-radius:8px;border:none;background:var(--gold);color:var(--bgd);font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;font-family:'Outfit',sans-serif}
+.ph-btn.teal{background:var(--teal)}
+.ph-btn.outline{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+
+.ph-opt{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;border:1px solid var(--bdr);background:var(--bgd);font-size:10px;color:var(--text);margin-bottom:5px;cursor:pointer}
+.ph-opt.sel{background:rgba(212,168,67,0.1);border-color:var(--gold);color:var(--gold)}
+.ph-opt-icon{font-size:14px}
+
+.ph-prog{height:2px;background:var(--bdr);border-radius:2px;margin-bottom:14px;overflow:hidden}
+.ph-prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--teal))}
+
+.ph-cultural-word{font-family:'Playfair Display',serif;font-size:20px;color:var(--amber)}
+.ph-cultural-pron{font-size:9px;color:var(--muted);font-style:italic;margin-bottom:4px}
+.ph-cultural-bg{background:rgba(232,160,32,0.08);border:1px solid rgba(232,160,32,0.25);border-radius:10px;padding:12px;margin-bottom:8px}
+
+.ph-enc{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:10px}
+.ph-enc-dot{width:4px;height:4px;border-radius:50%;background:var(--teal)}
+.ph-enc-text{font-size:8px;color:var(--teald);letter-spacing:.8px;text-transform:uppercase}
+
+.progress-bar{height:3px;border-radius:2px;margin-bottom:3px}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  .main{flex-direction:column}
+  .phone-wrap{width:100%;padding:16px;position:relative;top:auto;height:auto}
+  .annotations{max-height:none}
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-title">SovereignOne — Platform Training Walkthrough</div>
+  <div class="top-sub">All three audiences: Staff · Franchise Operators · Investors &nbsp;|&nbsp; Sovereign Shield Technologies LLC</div>
+</div>
+
+<div class="step-nav" id="step-nav">
+  <button class="step-pill active" onclick="showStep(0)">1. Onboarding</button>
+  <button class="step-pill" onclick="showStep(1)">2. Tribal Question</button>
+  <button class="step-pill" onclick="showStep(2)">3. Wearable</button>
+  <button class="step-pill" onclick="showStep(3)">4. Care Sync</button>
+  <button class="step-pill" onclick="showStep(4)">5. Vitals</button>
+  <button class="step-pill" onclick="showStep(5)">6. Daily Insight</button>
+  <button class="step-pill" onclick="showStep(6)">7. Longevity</button>
+  <button class="step-pill" onclick="showStep(7)">8. Culture</button>
+  <button class="step-pill" onclick="showStep(8)">9. Care Network</button>
+  <button class="step-pill" onclick="showStep(9)">10. Leadership</button>
+</div>
+
+<div class="main">
+  <!-- PHONE MOCKUP -->
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="phone-screen">
+
+        <!-- SCREEN 0: EMAIL -->
+        <div class="screen active" id="screen-0">
+          <div style="padding:32px 16px 16px;text-align:center;background:var(--bgd);border-bottom:1px solid var(--bdr);position:relative">
+            <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--teal))"></div>
+            <div style="font-family:'Playfair Display',serif;font-size:22px;color:var(--gold);margin-bottom:4px">Sovereign<span style="color:var(--teal)">One</span></div>
+            <div style="font-size:10px;color:var(--muted);letter-spacing:.8px">Your health. Your data. Your sovereignty.</div>
+          </div>
+          <div style="padding:20px 16px">
+            <div style="background:var(--bgc);border:1px solid var(--bdr);border-radius:14px;padding:20px;position:relative;overflow:hidden">
+              <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--teal))"></div>
+              <div class="ph-prog"><div class="ph-prog-fill" style="width:0%"></div></div>
+              <div style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Step 1 of 4</div>
+              <div style="font-family:'Playfair Display',serif;font-size:14px;color:var(--white);margin-bottom:5px;line-height:1.4">Create your sovereign health identity</div>
+              <div style="font-size:9px;color:var(--muted);margin-bottom:14px;line-height:1.5">Your data is encrypted from the moment you enter. Never reaches a commercial AI server.</div>
+              <input class="ph-input" placeholder="your@email.com" readonly/>
+              <button class="ph-btn">Continue</button>
+            </div>
+            <div class="ph-enc" style="margin-top:14px"><div class="ph-enc-dot"></div><span class="ph-enc-text">AES-256-GCM · Zero-Knowledge · Shield v5</span></div>
+          </div>
+        </div>
+
+        <!-- SCREEN 1: TRIBAL -->
+        <div class="screen" id="screen-1">
+          <div style="padding:28px 16px 14px;background:var(--bgd);border-bottom:1px solid var(--bdr);position:relative">
+            <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--teal))"></div>
+            <div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--gold)">Sovereign<span style="color:var(--teal)">One</span></div>
+          </div>
+          <div style="padding:16px">
+            <div style="background:var(--bgc);border:1px solid var(--bdr);border-radius:14px;padding:18px;position:relative;overflow:hidden">
+              <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--teal))"></div>
+              <div class="ph-prog"><div class="ph-prog-fill" style="width:25%"></div></div>
+              <div style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Step 2 of 4</div>
+              <div style="font-family:'Playfair Display',serif;font-size:13px;color:var(--white);margin-bottom:5px;line-height:1.4">Are you a citizen of a tribal nation?</div>
+              <div style="font-size:9px;color:var(--muted);margin-bottom:12px;line-height:1.5">This unlocks your cultural sovereignty layer.</div>
+              <div class="ph-opt sel"><span class="ph-opt-icon">🦅</span> Yes -- Chickasaw Nation</div>
+              <div class="ph-opt"><span class="ph-opt-icon">🌿</span> Yes -- other tribal nation</div>
+              <div class="ph-opt"><span class="ph-opt-icon">🌎</span> No -- general public</div>
+              <button class="ph-btn" style="margin-top:10px">Continue</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN 2: WEARABLE -->
+        <div class="screen" id="screen-2">
+          <div style="padding:28px 16px 14px;background:var(--bgd);border-bottom:1px solid var(--bdr);position:relative">
+            <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--teal))"></div>
+            <div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--gold)">Sovereign<span style="color:var(--teal)">One</span></div>
+          </div>
+          <div style="padding:16px">
+            <div style="background:var(--bgc);border:1px solid var(--bdr);border-radius:14px;padding:18px;position:relative;overflow:hidden">
+              <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--teal))"></div>
+              <div class="ph-prog"><div class="ph-prog-fill" style="width:50%"></div></div>
+              <div style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Step 3 of 4</div>
+              <div style="font-family:'Playfair Display',serif;font-size:13px;color:var(--white);margin-bottom:5px;line-height:1.4">Do you have a wearable device?</div>
+              <div style="font-size:9px;color:var(--muted);margin-bottom:12px;line-height:1.5">Connect any wearable to stream live biometrics.</div>
+              <div class="ph-opt"><span class="ph-opt-icon">⌚</span> Apple Watch</div>
+              <div class="ph-opt sel"><span class="ph-opt-icon">💍</span> Oura Ring</div>
+              <div class="ph-opt"><span class="ph-opt-icon">📿</span> Fitbit or Garmin</div>
+              <div class="ph-opt"><span class="ph-opt-icon">❌</span> No wearable yet</div>
+              <button class="ph-btn" style="margin-top:10px">Continue</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN 3: CARE -->
+        <div class="screen" id="screen-3">
+          <div style="padding:28px 16px 14px;background:var(--bgd);border-bottom:1px solid var(--bdr);position:relative">
+            <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--teal))"></div>
+            <div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--gold)">Sovereign<span style="color:var(--teal)">One</span></div>
+          </div>
+          <div style="padding:16px">
+            <div style="background:var(--bgc);border:1px solid var(--bdr);border-radius:14px;padding:18px;position:relative;overflow:hidden">
+              <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--teal))"></div>
+              <div class="ph-prog"><div class="ph-prog-fill" style="width:75%"></div></div>
+              <div style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Step 4 of 4</div>
+              <div style="font-family:'Playfair Display',serif;font-size:13px;color:var(--white);margin-bottom:5px;line-height:1.4">Do you have a primary care provider?</div>
+              <div style="font-size:9px;color:var(--muted);margin-bottom:12px;line-height:1.5">If your clinic uses CareIQ your records sync securely.</div>
+              <div class="ph-opt sel"><span class="ph-opt-icon">🏥</span> Yes -- sync my clinical records</div>
+              <div class="ph-opt"><span class="ph-opt-icon">👤</span> No -- self-directed only</div>
+              <button class="ph-btn" style="margin-top:14px">Enter My Sovereign Dashboard</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN 4: VITALS -->
+        <div class="screen" id="screen-4">
+          <div class="ph-hdr">
+            <div class="ph-hdr-row">
+              <div><div class="ph-logo">Sovereign<span>One</span></div><div class="ph-tagline">Your sovereign health identity.</div></div>
+              <div class="ph-badge"><div class="ph-dot"></div><span class="ph-badge-text">ZK On</span></div>
+            </div>
+          </div>
+          <div class="ph-nav">
+            <button class="ph-tab a">Vitals</button>
+            <button class="ph-tab">Longevity</button>
+            <button class="ph-tab">Culture</button>
+            <button class="ph-tab">Care</button>
+            <button class="ph-tab">Leadership</button>
+          </div>
+          <div class="ph-content">
+            <div class="ph-title">Vital Intelligence</div>
+            <div class="ph-sub">Live biometric stream. Sovereign AI powered.</div>
+            <div class="ph-grid">
+              <div class="ph-stat"><div class="ph-stat-val">68<span style="font-size:9px;color:var(--muted)">bpm</span></div><div class="ph-stat-lbl">Heart Rate</div><div class="ph-stat-trend" style="color:var(--green)">Resting</div></div>
+              <div class="ph-stat"><div class="ph-stat-val">52<span style="font-size:9px;color:var(--muted)">ms</span></div><div class="ph-stat-lbl">HRV</div><div class="ph-stat-trend" style="color:var(--green)">Recovered</div></div>
+              <div class="ph-stat"><div class="ph-stat-val">98<span style="font-size:9px;color:var(--muted)">%</span></div><div class="ph-stat-lbl">SpO2</div><div class="ph-stat-trend" style="color:var(--green)">Normal</div></div>
+              <div class="ph-stat"><div class="ph-stat-val">4.8k</div><div class="ph-stat-lbl">Steps</div><div class="ph-stat-trend" style="color:var(--muted)">Goal 10K</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN 5: DAILY INSIGHT -->
+        <div class="screen" id="screen-5">
+          <div class="ph-hdr">
+            <div class="ph-hdr-row">
+              <div><div class="ph-logo">Sovereign<span>One</span></div><div class="ph-tagline">Your sovereign health identity.</div></div>
+              <div class="ph-badge"><div class="ph-dot"></div><span class="ph-badge-text">ZK On</span></div>
+            </div>
+          </div>
+          <div class="ph-nav">
+            <button class="ph-tab a">Vitals</button>
+            <button class="ph-tab">Longevity</button>
+            <button class="ph-tab">Culture</button>
+            <button class="ph-tab">Care</button>
+            <button class="ph-tab">Leadership</button>
+          </div>
+          <div class="ph-content">
+            <div class="ph-card gold">
+              <div class="ph-lbl">Today's Sovereign Health Insight</div>
+              <div class="ph-italic">"Your HRV is up 12% overnight. Your body recovered well. Today is a strong day to push hard -- your resilience is showing."</div>
+              <div style="font-size:8px;color:var(--muted);margin-top:8px;letter-spacing:.5px">Generated by Sovereign Health LLM · 6:04 AM</div>
+            </div>
+            <div class="ph-grid">
+              <div class="ph-stat"><div class="ph-stat-val">68</div><div class="ph-stat-lbl">Heart Rate</div></div>
+              <div class="ph-stat"><div class="ph-stat-val">7.2h</div><div class="ph-stat-lbl">Sleep</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN 6: LONGEVITY -->
+        <div class="screen" id="screen-6">
+          <div class="ph-hdr">
+            <div class="ph-hdr-row">
+              <div><div class="ph-logo">Sovereign<span>One</span></div></div>
+              <div class="ph-badge"><div class="ph-dot"></div><span class="ph-badge-text">ZK On</span></div>
+            </div>
+          </div>
+          <div class="ph-nav">
+            <button class="ph-tab">Vitals</button>
+            <button class="ph-tab a">Longevity</button>
+            <button class="ph-tab">Culture</button>
+            <button class="ph-tab">Care</button>
+            <button class="ph-tab">Leadership</button>
+          </div>
+          <div class="ph-content">
+            <div class="ph-title">Longevity Protocols</div>
+            <div class="ph-card gold" style="text-align:center;padding:16px">
+              <div class="ph-lbl">Bio Age Estimate</div>
+              <div class="ph-big">34</div>
+              <div style="font-size:9px;color:var(--muted);margin-top:4px">1 year younger than chronological</div>
+            </div>
+            <div class="ph-row"><div class="ph-row-icon">🧊</div><div><div class="ph-row-title">Cold Plunge</div><div class="ph-row-desc">Inflammation reduction, recovery</div><span class="ph-tag" style="background:rgba(0,212,184,0.1);color:var(--teal)">Recovery</span></div><div class="ph-row-arrow">›</div></div>
+            <div class="ph-row"><div class="ph-row-icon">🔴</div><div><div class="ph-row-title">Red Light Therapy</div><div class="ph-row-desc">Cellular repair, collagen</div><span class="ph-tag" style="background:rgba(212,168,67,0.1);color:var(--gold)">Cellular</span></div><div class="ph-row-arrow">›</div></div>
+            <div class="ph-row"><div class="ph-row-icon">⚡</div><div><div class="ph-row-title">NAD+ Infusion</div><div class="ph-row-desc">DNA repair, mental clarity</div><span class="ph-tag" style="background:rgba(232,160,32,0.1);color:var(--amber)">Clinical</span></div><div class="ph-row-arrow">›</div></div>
+          </div>
+        </div>
+
+        <!-- SCREEN 7: CULTURAL -->
+        <div class="screen" id="screen-7">
+          <div class="ph-hdr">
+            <div class="ph-hdr-row">
+              <div><div class="ph-logo">Sovereign<span>One</span></div></div>
+              <div class="ph-badge"><div class="ph-dot"></div><span class="ph-badge-text">ZK On</span></div>
+            </div>
+          </div>
+          <div class="ph-nav">
+            <button class="ph-tab">Vitals</button>
+            <button class="ph-tab">Longevity</button>
+            <button class="ph-tab a">Culture</button>
+            <button class="ph-tab">Care</button>
+            <button class="ph-tab">Leadership</button>
+          </div>
+          <div class="ph-content">
+            <div class="ph-title">Cultural Sovereignty</div>
+            <div class="ph-sub">Chikashshanompa · Daily language and culture.</div>
+            <div class="ph-cultural-bg">
+              <div style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--amber);margin-bottom:8px;font-weight:600">Today's Word</div>
+              <div class="ph-cultural-word">Chitokaka</div>
+              <div class="ph-cultural-pron">/chi-TOH-ka-ka/</div>
+              <div style="font-size:9px;color:var(--text);line-height:1.5">The Great One above. Used in prayer and ceremony to address the Creator.</div>
+            </div>
+            <div class="ph-row"><div class="ph-row-icon">📖</div><div><div class="ph-row-title">Language Learning</div><div class="ph-row-desc">CFM-powered vocabulary</div></div><div class="ph-row-arrow">›</div></div>
+            <div class="ph-row"><div class="ph-row-icon">🏛️</div><div><div class="ph-row-title">Governance</div><div class="ph-row-desc">Tribal law, sovereignty rights</div></div><div class="ph-row-arrow">›</div></div>
+          </div>
+        </div>
+
+        <!-- SCREEN 8: CARE -->
+        <div class="screen" id="screen-8">
+          <div class="ph-hdr">
+            <div class="ph-hdr-row">
+              <div><div class="ph-logo">Sovereign<span>One</span></div></div>
+              <div class="ph-badge"><div class="ph-dot"></div><span class="ph-badge-text">ZK On</span></div>
+            </div>
+          </div>
+          <div class="ph-nav">
+            <button class="ph-tab">Vitals</button>
+            <button class="ph-tab">Longevity</button>
+            <button class="ph-tab">Culture</button>
+            <button class="ph-tab a">Care</button>
+            <button class="ph-tab">Leadership</button>
+          </div>
+          <div class="ph-content">
+            <div class="ph-title">Care Network</div>
+            <div class="ph-sub">Family, clinical team, community. All sovereign.</div>
+            <div class="ph-row"><div class="ph-row-icon">👨‍👩‍👧</div><div><div class="ph-row-title">CareCircle</div><div class="ph-row-desc">Family coordination, elder alerts</div><span class="ph-tag" style="background:rgba(62,207,142,0.1);color:var(--green)">Live</span></div><div class="ph-row-arrow">›</div></div>
+            <div class="ph-row"><div class="ph-row-icon">🏥</div><div><div class="ph-row-title">CareIQ Clinical</div><div class="ph-row-desc">FQHC records synced</div><span class="ph-tag" style="background:rgba(62,207,142,0.1);color:var(--green)">Connected</span></div><div class="ph-row-arrow">›</div></div>
+            <div class="ph-row"><div class="ph-row-icon">📡</div><div><div class="ph-row-title">RPM Monitoring</div><div class="ph-row-desc">$155/mo CMS reimbursable</div><span class="ph-tag" style="background:rgba(0,212,184,0.1);color:var(--teal)">Beta</span></div><div class="ph-row-arrow">›</div></div>
+            <div class="ph-row"><div class="ph-row-icon">🧠</div><div><div class="ph-row-title">EduIQ</div><div class="ph-row-desc">Child mental health screening</div><span class="ph-tag" style="background:rgba(62,207,142,0.1);color:var(--green)">Live</span></div><div class="ph-row-arrow">›</div></div>
+          </div>
+        </div>
+
+        <!-- SCREEN 9: LEADERSHIP -->
+        <div class="screen" id="screen-9">
+          <div class="ph-hdr">
+            <div class="ph-hdr-row">
+              <div><div class="ph-logo">Sovereign<span>One</span></div></div>
+              <div class="ph-badge"><div class="ph-dot"></div><span class="ph-badge-text">ZK On</span></div>
+            </div>
+          </div>
+          <div class="ph-nav">
+            <button class="ph-tab">Vitals</button>
+            <button class="ph-tab">Longevity</button>
+            <button class="ph-tab">Culture</button>
+            <button class="ph-tab">Care</button>
+            <button class="ph-tab a">Leadership</button>
+          </div>
+          <div class="ph-content">
+            <div class="ph-title">Leadership Health</div>
+            <div class="ph-sub">AILT-powered coaching. Mind and mission.</div>
+            <div class="ph-grid">
+              <div class="ph-stat"><div class="ph-stat-val" style="color:var(--gold)">82</div><div class="ph-stat-lbl">IAC Score</div></div>
+              <div class="ph-stat"><div class="ph-stat-val" style="color:var(--teal)">74</div><div class="ph-stat-lbl">Psych Safety</div></div>
+            </div>
+            <div class="ph-card teal" style="margin-bottom:8px">
+              <div class="ph-lbl">AILT Advisor</div>
+              <div style="font-size:9px;color:var(--text);line-height:1.5">Your Sovereignty Tension score is elevated. This often aligns with elevated stress biometrics. Consider a cold plunge protocol today.</div>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:6px">
+              <div style="flex:1;background:var(--bgc);border:1px solid var(--bdr);border-radius:8px;padding:8px;font-size:9px;color:var(--muted)">Ask about leadership health...</div>
+              <button style="width:34px;height:34px;border-radius:8px;border:none;background:var(--gold);color:var(--bgd);font-size:14px;font-weight:700;cursor:pointer">↑</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ANNOTATIONS -->
+  <div class="annotations" id="annotations">
+    <!-- JS fills this -->
+  </div>
+</div>
+
+<script>
+const STEPS = [
+  {
+    num: "Step 1 of 10",
+    title: "Onboarding — Email Entry",
+    desc: "The first screen a new user sees. Clean, sovereign, no friction. The magic link model means zero password creation. Users enter their email and tap Continue. A magic link is sent instantly.",
+    forStaff: [
+      { title: "What to tell users", desc: "Explain that this is their sovereign health identity -- their data is encrypted from the moment they type their email. No password is ever created. The magic link is their key." },
+      { title: "Common question", desc: "Users often ask 'Is this like a regular account?' Answer: It is simpler. One email, one tap, you are in. Your data is sovereign and never sold." },
+      { title: "If they do not get the email", desc: "Check spam folder first. If not there, have them try again with the same email. Magic links expire after 10 minutes." },
+    ],
+    forFranchise: [
+      { title: "Franchise intake", desc: "At LongevityIQ Spa locations, staff can hand a client a tablet open to this screen. Client enters their email, gets the magic link on their phone, and their sovereign health identity is created before their first session even starts.", num: "amber" },
+      { title: "Privacy language", desc: "The shield badge and encryption note are intentional trust signals. Point them out to clients who ask about data privacy. This is what differentiates SovereignOne from every other health app.", num: "amber" },
+    ],
+    forInvestors: [
+      { title: "No-friction onboarding", desc: "Magic link auth removes the biggest drop-off point in health app onboarding -- password creation. Expected completion rate is 40-60% higher than password-based flows.", num: "teal" },
+      { title: "Sovereign identity created instantly", desc: "The moment a user completes this step a sovereign health identity record is created in Supabase, encrypted with AES-256-GCM, and logged in the append-only audit trail.", num: "teal" },
+    ],
+    tags: [{ label: "Magic Link Auth", bg: "rgba(212,168,67,0.12)", color: "#d4a843" }, { label: "AES-256-GCM", bg: "rgba(0,212,184,0.1)", color: "#00d4b8" }, { label: "Zero Password", bg: "rgba(62,207,142,0.1)", color: "#3ecf8e" }]
+  },
+  {
+    num: "Step 2 of 10",
+    title: "Onboarding — Tribal Nation Question",
+    desc: "The most strategically important question in the onboarding flow. The answer to this question determines whether the Cultural Sovereignty layer is unlocked. It is also a data point that shapes every AI insight the platform generates.",
+    forStaff: [
+      { title: "Never pressure an answer", desc: "Some users may be hesitant to identify as tribal citizens in a digital form. Emphasize that this is only used to unlock additional features -- it never affects what care they receive." },
+      { title: "What unlocks", desc: "Selecting 'Yes -- Chickasaw Nation' unlocks the full Chikashshanompa language layer, culturally grounded health insights from the sovereign health LLM, and governance resources." },
+      { title: "General public users", desc: "Users who select 'No -- general public' still get full access to every other feature. The cultural layer simply shows a tribal-citizen-only message." },
+    ],
+    forFranchise: [
+      { title: "Chickasaw Nation workforce", desc: "Ada is the capital of the Chickasaw Nation. A large percentage of your client base will be Chickasaw citizens. This question is a moment of cultural recognition that builds trust.", num: "amber" },
+      { title: "Other tribal nations", desc: "The 'Yes -- other tribal nation' option extends the cultural layer to Cherokee, Choctaw, Creek, and other nations. The Chikashshanompa language tools still appear but are labeled accordingly.", num: "amber" },
+    ],
+    forInvestors: [
+      { title: "Tribal citizen segmentation", desc: "This single data point allows Sovereign Shield to report tribal citizen enrollment separately from general public enrollment -- a key metric for Raven Indigenous Capital Partners and impact investors.", num: "teal" },
+      { title: "Cultural layer as moat", desc: "No competitor can replicate the Chikashshanompa Cultural Sovereignty layer. It requires the CFM, the language dataset, and the lived Chickasaw experience of the founder. It is a permanent competitive advantage.", num: "teal" },
+    ],
+    tags: [{ label: "Cultural Layer Unlock", bg: "rgba(232,160,32,0.12)", color: "#e8a020" }, { label: "Tribal Segmentation", bg: "rgba(212,168,67,0.12)", color: "#d4a843" }]
+  },
+  {
+    num: "Step 3 of 10",
+    title: "Onboarding — Wearable Selection",
+    desc: "Users select their wearable device. This initiates the biometric stream setup. The platform supports Apple Watch, Oura Ring, Fitbit, Garmin, and any device with an open health API.",
+    forStaff: [
+      { title: "Supported devices", desc: "Apple Watch, Oura Ring, Fitbit, and Garmin are the primary supported devices. Any device that syncs to Apple Health or Google Fit will work through the Health API connector." },
+      { title: "Demo mode", desc: "If a user selects 'No wearable yet' the dashboard still runs with simulated biometric data so they can see how the platform works. Real data replaces simulated data the moment they connect a device." },
+      { title: "Adding a device later", desc: "Users can always return to the Care tab to connect or disconnect devices. It is not a permanent choice at onboarding." },
+    ],
+    forFranchise: [
+      { title: "Spa hardware integration", desc: "At LongevityIQ Spa Phase 2 locations, biometric data from in-spa equipment -- blood pressure cuffs, body composition scales, HRV scanners -- will feed directly into the client's dashboard alongside their wearable.", num: "amber" },
+      { title: "Upsell opportunity", desc: "Clients who select 'No wearable yet' are prime candidates for recommending an Oura Ring or Apple Watch. A wearable makes the platform significantly more valuable for them.", num: "amber" },
+    ],
+    forInvestors: [
+      { title: "RPM revenue trigger", desc: "The moment a wearable is connected the user becomes eligible for the RPM billing tier at $155/month. This is the primary consumer revenue activation event.", num: "teal" },
+      { title: "Data flywheel", desc: "Every connected wearable generates continuous biometric data that feeds back into the sovereign health LLM training pipeline. More users means a smarter model. A smarter model means better insights. Better insights retain more users.", num: "teal" },
+    ],
+    tags: [{ label: "Apple Health API", bg: "rgba(0,212,184,0.1)", color: "#00d4b8" }, { label: "RPM Activation", bg: "rgba(212,168,67,0.12)", color: "#d4a843" }, { label: "Demo Mode Available", bg: "rgba(107,128,153,0.12)", color: "#6b8099" }]
+  },
+  {
+    num: "Step 4 of 10",
+    title: "Onboarding — Clinical Care Sync",
+    desc: "The final onboarding question. Users who have a primary care provider or FQHC can authorize clinical record sync through CareIQ. This is entirely optional and consent-based.",
+    forStaff: [
+      { title: "Consent is everything", desc: "Emphasize to users that clinical sync is completely optional. No data is pulled without explicit authorization. The user controls what is shared and can revoke at any time." },
+      { title: "What syncs", desc: "With CareIQ clinical sync: appointment history, lab results, medication lists, and care plans. All encrypted through Sovereign Prompt Shield before storage." },
+      { title: "If their FQHC is not on CareIQ", desc: "Have them select 'No -- self-directed only' for now. Their provider can be added later when their FQHC onboards to CareIQ." },
+    ],
+    forFranchise: [
+      { title: "Bridge to clinical revenue", desc: "Users who sync clinical records are the most engaged users. At LongevityIQ Spa Phase 2 they are the most likely to enroll in IV therapy, NAD+, and peptide protocols when a clinical partner is onboarded.", num: "amber" },
+      { title: "FQHC pipeline signal", desc: "When multiple users from the same zip code identify the same FQHC, that clinic becomes a high-priority CareIQ sales target. The consumer app feeds the B2B pipeline.", num: "amber" },
+    ],
+    forInvestors: [
+      { title: "BAA and HIPAA alignment", desc: "Clinical sync requires a signed Business Associate Agreement between Sovereign Shield and the FQHC. This is the primary compliance gate for the clinical data layer.", num: "teal" },
+      { title: "Reduces FQHC sales cycle", desc: "When patients are already using SovereignOne and requesting CareIQ sync, FQHCs receive inbound demand from their own patient population. This dramatically shortens the B2B sales cycle.", num: "teal" },
+    ],
+    tags: [{ label: "Consent-Based", bg: "rgba(62,207,142,0.1)", color: "#3ecf8e" }, { label: "CareIQ Bridge", bg: "rgba(0,212,184,0.1)", color: "#00d4b8" }, { label: "HIPAA-Aligned", bg: "rgba(212,168,67,0.12)", color: "#d4a843" }]
+  },
+  {
+    num: "Step 5 of 10",
+    title: "Vitals Tab — Live Biometric Dashboard",
+    desc: "The primary home screen after onboarding. Six live biometric panels updating in real time from the connected wearable. This is what users see every time they open the app.",
+    forStaff: [
+      { title: "Six vitals displayed", desc: "Heart rate, HRV, SpO2, steps, sleep duration, and stress load. Each shows a trend indicator -- Resting, Recovered, Normal, Elevated -- so users do not need to interpret raw numbers." },
+      { title: "Color coding", desc: "Green means optimal. Amber means watch this. Red means attention needed. Staff should be familiar with what triggers each color in case clients ask." },
+      { title: "Demo with simulated data", desc: "When demoing without a live wearable the numbers animate realistically. This is intentional -- it gives a feel for the live experience without needing a connected device in the demo environment." },
+    ],
+    forFranchise: [
+      { title: "Pre-session check-in", desc: "At LongevityIQ Spa, staff can use the client's vitals tab to guide session recommendations. Low HRV suggests recovery protocols like infrared sauna. High stress score suggests breathwork or cold plunge.", num: "amber" },
+      { title: "Post-session comparison", desc: "After a cold plunge or sauna session the wearable will show measurable changes in HRV, heart rate, and stress score within 30-60 minutes. This is a powerful client retention tool.", num: "amber" },
+    ],
+    forInvestors: [
+      { title: "Continuous engagement", desc: "The live biometric dashboard is the primary daily active usage driver. Users who check vitals daily are 3x more likely to upgrade to Sovereign Pro and 5x more likely to enable RPM billing.", num: "teal" },
+      { title: "Data quality", desc: "All biometric data is processed server-side through Sovereign Prompt Shield before storage. PHI stripping occurs in real time. The LLM only ever sees anonymized health patterns, not identifiable records.", num: "teal" },
+    ],
+    tags: [{ label: "Live Stream", bg: "rgba(0,212,184,0.1)", color: "#00d4b8" }, { label: "6 Biometrics", bg: "rgba(212,168,67,0.12)", color: "#d4a843" }, { label: "RPM Ready", bg: "rgba(62,207,142,0.1)", color: "#3ecf8e" }]
+  },
+  {
+    num: "Step 6 of 10",
+    title: "Daily Sovereign Health Insight",
+    desc: "Every morning the sovereign health LLM generates a personalized one to two sentence health insight based on the user's overnight biometric data. This is the habit loop that brings users back every day.",
+    forStaff: [
+      { title: "How it is generated", desc: "The LLM receives anonymized biometric inputs -- HRV, heart rate, sleep duration, stress score -- and generates a plain-language insight. Chickasaw Nation members receive culturally grounded language when relevant." },
+      { title: "Timing", desc: "Insights generate between 5 AM and 7 AM local time based on the user's timezone. They appear at the top of the Vitals tab when the user opens the app." },
+      { title: "If the insight seems off", desc: "The LLM is context-aware but not medical advice. If a user has a clinical concern the insight will always recommend they consult their care provider." },
+    ],
+    forFranchise: [
+      { title: "Marketing hook", desc: "The daily insight is the single most shareable feature of SovereignOne. Clients will screenshot and share their morning insight on social media. This is organic marketing for LongevityIQ Spa.", num: "amber" },
+      { title: "Session protocol alignment", desc: "When the insight recommends a recovery day that is a natural prompt to suggest a scheduled sauna or breathwork session at the spa.", num: "amber" },
+    ],
+    forInvestors: [
+      { title: "Daily active usage driver", desc: "A daily personalized notification is the highest-retention mechanic in consumer health apps. Expected daily active usage rate with the insight feature is 35-45% vs industry average of 8-12% for health apps.", num: "teal" },
+      { title: "LLM improvement loop", desc: "Anonymized insight engagement data -- did the user act on the recommendation? -- feeds back into the LLM fine-tuning pipeline. Every user makes the model smarter for all users.", num: "teal" },
+    ],
+    tags: [{ label: "97.78% Accuracy LLM", bg: "rgba(212,168,67,0.12)", color: "#d4a843" }, { label: "Daily Habit Loop", bg: "rgba(0,212,184,0.1)", color: "#00d4b8" }, { label: "Chickasaw Language Option", bg: "rgba(232,160,32,0.12)", color: "#e8a020" }]
+  },
+  {
+    num: "Step 7 of 10",
+    title: "Longevity Tab — Protocols and Bio Age",
+    desc: "The longevity layer shows the user's estimated biological age and a curated library of evidence-based wellness protocols. This tab is also the booking interface for LongevityIQ Spa franchise locations.",
+    forStaff: [
+      { title: "Bio age estimate", desc: "The bio age estimate is generated from a 5-question assessment combined with wearable biometric data. It is an estimate, not a medical diagnosis. Always frame it as a wellness indicator." },
+      { title: "Protocol library", desc: "Eight protocols in Phase 1: cold plunge, red light therapy, infrared sauna, contrast therapy, breathwork, sleep coaching, LongevityIQ assessment, and compression. Clinical protocols appear in Phase 2 with a licensed partner." },
+      { title: "Phase 2 protocols", desc: "IV nutrient drip, NAD+ infusion, peptide therapy, and hormone optimization are Phase 2 services requiring a licensed NP or MD clinical partner. Always note this distinction when clients ask." },
+    ],
+    forFranchise: [
+      { title: "Primary revenue interface", desc: "This tab becomes the booking engine for LongevityIQ Spa locations. Clients see available sessions, book directly, and their protocol history syncs to their sovereign health identity.", num: "amber" },
+      { title: "Upsell path", desc: "A client who has been using cold plunge and sauna for 60 days and sees their bio age improving is a natural candidate for upgrading to Phase 2 clinical services when available.", num: "amber" },
+    ],
+    forInvestors: [
+      { title: "Revenue per user expands over time", desc: "A user starts on the free tier, books spa sessions through the app, upgrades to Sovereign Pro for protocol tracking, and eventually enrolls in RPM monitoring. Average revenue per user compounds with engagement.", num: "teal" },
+      { title: "Franchise network effect", desc: "As franchise locations open across Oklahoma the longevity tab shows nearby locations. Each new franchise location makes the platform more valuable for every user in that region.", num: "teal" },
+    ],
+    tags: [{ label: "Bio Age Assessment", bg: "rgba(212,168,67,0.12)", color: "#d4a843" }, { label: "8 Phase 1 Protocols", bg: "rgba(0,212,184,0.1)", color: "#00d4b8" }, { label: "Franchise Booking", bg: "rgba(232,160,32,0.12)", color: "#e8a020" }]
+  },
+  {
+    num: "Step 8 of 10",
+    title: "Cultural Sovereignty Tab",
+    desc: "The layer that makes SovereignOne impossible to replicate. Unlocked for enrolled tribal nation citizens. Powered by the Chikashshanompa Foundation Model -- the only AI trained on the Chickasaw language.",
+    forStaff: [
+      { title: "Daily word rotation", desc: "A new Chikashshanompa word appears every day with pronunciation guide, cultural context, and a connection to the sovereign health mission. Seven words rotate through the week." },
+      { title: "For non-Chickasaw tribal members", desc: "Users who select 'Yes -- other tribal nation' see the same cultural structure with language tools adapted for their nation where available. The Chikashshanompa CFM is the flagship." },
+      { title: "Governance resources", desc: "Tribal law summaries, treaty resources, data sovereignty rights, and FQHC eligibility information are available in the governance section. Always refer clinical or legal questions to appropriate professionals." },
+    ],
+    forFranchise: [
+      { title: "Cultural identity as differentiator", desc: "No wellness spa anywhere in Indian Country connects physical health to cultural sovereignty and language preservation simultaneously. This is SovereignOne's most powerful brand statement.", num: "amber" },
+      { title: "Community trust builder", desc: "When Chickasaw Nation members see Chikashshanompa built into their health app it signals that this technology was built for them, not extracted from them. That trust drives word-of-mouth referrals.", num: "amber" },
+    ],
+    forInvestors: [
+      { title: "Permanent competitive moat", desc: "The Chikashshanompa CFM required Joshua Hinson and the Chickasaw Nation language department's cooperation, a sovereign dataset, and a founder with lived tribal experience. This cannot be replicated.", num: "teal" },
+      { title: "Raven alignment", desc: "This is the exact type of Indigenous technology asset that Raven Indigenous Capital Partners was created to fund. Language preservation combined with commercial health technology is their thesis.", num: "teal" },
+    ],
+    tags: [{ label: "Chikashshanompa CFM", bg: "rgba(232,160,32,0.12)", color: "#e8a020" }, { label: "Tribal Citizens Only", bg: "rgba(212,168,67,0.12)", color: "#d4a843" }, { label: "Irreplicable Moat", bg: "rgba(62,207,142,0.1)", color: "#3ecf8e" }]
+  },
+  {
+    num: "Step 9 of 10",
+    title: "Care Network Tab",
+    desc: "The coordination layer. CareCircle for family and elder care, CareIQ for clinical record sync, RPM for remote monitoring billing, and EduIQ for child mental health. All protected by Sovereign Prompt Shield.",
+    forStaff: [
+      { title: "CareCircle", desc: "Family members use invite codes to join a care circle. Emergency alerts fire via Twilio SMS when vital thresholds are breached -- heart rate, SpO2, or unusual inactivity. Elder-focused." },
+      { title: "RPM beta enrollment", desc: "Users who enroll in RPM authorize their biometric data to be shared with their care provider in real time. CMS reimburses FQHCs approximately $115-$150 per patient per month for active RPM patients." },
+      { title: "EduIQ", desc: "Child mental health early warning. Parents or school administrators can enroll children for behavioral health screening. Separate consent flow required." },
+    ],
+    forFranchise: [
+      { title: "Elder client referrals", desc: "LongevityIQ Spa clients with aging parents are natural CareCircle referral sources. A sauna session conversation about an aging parent becomes a CareCircle demo opportunity.", num: "amber" },
+      { title: "FQHC bridge", desc: "When clients enroll in RPM and their FQHC is not yet on CareIQ, this is your cleanest path to an FQHC outreach conversation. Their own patients are requesting the integration.", num: "amber" },
+    ],
+    forInvestors: [
+      { title: "Multi-generational household model", desc: "One SovereignOne identity per family member -- grandparent, parent, child -- each with their own sovereign health identity, all connected through CareCircle. Average household creates 2.3 sovereign identities.", num: "teal" },
+      { title: "RPM billing activation", desc: "The RPM tab is the highest-value revenue activation in the app. At $155 per patient per month with 100 active RPM users that is $15,500 monthly recurring revenue with no additional product development required.", num: "teal" },
+    ],
+    tags: [{ label: "CareCircle", bg: "rgba(62,207,142,0.1)", color: "#3ecf8e" }, { label: "RPM $155/mo", bg: "rgba(212,168,67,0.12)", color: "#d4a843" }, { label: "Twilio SMS Alerts", bg: "rgba(0,212,184,0.1)", color: "#00d4b8" }]
+  },
+  {
+    num: "Step 10 of 10",
+    title: "Leadership Health Tab — AILT Advisor",
+    desc: "The most unique tab in any health app anywhere. AILT -- Adaptive Inclusive Leadership Theory -- connects physical wellness to leadership health. IAC, Psychological Safety, and ECF scores alongside biometric vitals.",
+    forStaff: [
+      { title: "What AILT is", desc: "Adaptive Inclusive Leadership Theory is a doctoral framework developed by Matthew Culwell, the founder of Sovereign Shield. It measures leadership health through three constructs: IAC (org level), PS (team level), and ECF (cross-level)." },
+      { title: "The AILT advisor", desc: "The AI advisor connects leadership score patterns to biometric data. High sovereignty tension plus elevated stress biometrics triggers a recovery recommendation. Physical health and leadership health are treated as one." },
+      { title: "Who uses this tab most", desc: "Tribal government employees, FQHC administrators, corporate professionals, and anyone in a leadership role. It is the feature that makes SovereignOne relevant to a professional demographic beyond wellness consumers." },
+    ],
+    forFranchise: [
+      { title: "Corporate wellness angle", desc: "Chickasaw Nation tribal government employs thousands of people in leadership roles. The AILT tab positions SovereignOne as a corporate wellness tool, not just a personal health app.", num: "amber" },
+      { title: "Membership upsell", desc: "Access to the full AILT dashboard and advisor is a Sovereign Pro feature. It is the single most differentiated reason a professional user upgrades from free to paid.", num: "amber" },
+    ],
+    forInvestors: [
+      { title: "No competitor has this", desc: "Zero other health platforms connect physical biometrics to a published academic leadership theory. AILT is both the governance core of Sovereign Shield and a consumer product feature. That dual role is unprecedented.", num: "teal" },
+      { title: "Enterprise licensing pathway", desc: "The AILT Leadership OS at ailt-leadership.vercel.app is already a standalone platform with 12-week courses and 360 feedback tools. The AILT tab in SovereignOne is the consumer entry point into that enterprise ecosystem.", num: "teal" },
+    ],
+    tags: [{ label: "AILT Doctoral Framework", bg: "rgba(212,168,67,0.12)", color: "#d4a843" }, { label: "IAC + PS + ECF", bg: "rgba(0,212,184,0.1)", color: "#00d4b8" }, { label: "Sovereign Pro Feature", bg: "rgba(232,160,32,0.12)", color: "#e8a020" }]
+  },
+];
+
+let currentStep = 0;
+
+function showStep(idx) {
+  currentStep = idx;
+
+  // Update pills
+  document.querySelectorAll('.step-pill').forEach((p,i) => {
+    p.classList.toggle('active', i === idx);
+  });
+
+  // Update screens
+  document.querySelectorAll('.screen').forEach((s,i) => {
+    s.classList.toggle('active', i === idx);
+  });
+
+  // Update annotations
+  const step = STEPS[idx];
+  const ann = document.getElementById('annotations');
+
+  ann.innerHTML = `
+    <div class="ann-header">
+      <div class="ann-step-num">${step.num}</div>
+      <div class="ann-title">${step.title}</div>
+      <div class="ann-desc">${step.desc}</div>
+      ${step.tags ? `<div class="tag-row">${step.tags.map(t=>`<span class="tag" style="background:${t.bg};color:${t.color}">${t.label}</span>`).join('')}</div>` : ''}
+    </div>
+
+    <div class="ann-section">
+      <div class="ann-section-title">For Staff and Operators</div>
+      ${step.forStaff.map((item,i) => `
+        <div class="ann-item">
+          <div class="ann-num">${i+1}</div>
+          <div class="ann-text-wrap">
+            <div class="ann-item-title">${item.title}</div>
+            <div class="ann-item-desc">${item.desc}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="ann-section">
+      <div class="ann-section-title">For Franchise Operators</div>
+      ${step.forFranchise.map((item,i) => `
+        <div class="ann-item">
+          <div class="ann-num amber">${i+1}</div>
+          <div class="ann-text-wrap">
+            <div class="ann-item-title">${item.title}</div>
+            <div class="ann-item-desc">${item.desc}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="ann-section">
+      <div class="ann-section-title">For Investors</div>
+      ${step.forInvestors.map((item,i) => `
+        <div class="ann-item">
+          <div class="ann-num teal">${i+1}</div>
+          <div class="ann-text-wrap">
+            <div class="ann-item-title">${item.title}</div>
+            <div class="ann-item-desc">${item.desc}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// Init
+showStep(0);
+</script>
+</body>
+</html>
